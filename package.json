@@ -1,0 +1,32 @@
+{
+  "name": "umid-protocol",
+  "version": "1.0.0",
+  "description": "Universal Merchant ID Protocol - ENS for Business Payments",
+  "main": "index.js",
+  "scripts": {
+    "dev": "hardhat node",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:stellar": "node scripts/deploy-stellar.js",
+    "deploy:base": "node scripts/deploy-base.js",
+    "deploy:polygon": "node scripts/deploy-polygon.js",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build"
+  },
+  "keywords": ["blockchain", "payments", "merchant", "defi", "umid"],
+  "author": "UMID Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0",
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "dependencies": {
+    "stellar-sdk": "^11.0.0",
+    "ethers": "^6.8.0",
+    "qrcode": "^1.5.3",
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
