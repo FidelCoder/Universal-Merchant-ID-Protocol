@@ -114,6 +114,60 @@ router.post('/process', async (req, res) => {
 });
 
 /**
+ * Process a real on-chain payment on Ethereum Sepolia
+ * Body: { toAddress: string, amountEth: number, reference?: string }
+ */
+router.post('/process/onchain', async (req, res) => {
+  try {
+    const { toAddress, amountEth, reference } = req.body || {};
+
+    // Basic validation
+    if (!toAddress || !/^0x[a-fA-F0-9]{40}$/.test(toAddress)) {
+      return res.status(400).json({ error: 'Invalid toAddress' });
+    }
+    if (!amountEth || isNaN(Number(amountEth)) || Number(amountEth) <= 0) {
+      return res.status(400).json({ error: 'Invalid amountEth' });
+    }
+
+    const rpcUrl = process.env.SEPOLIA_RPC_URL;
+    const privateKey = process.env.PRIVATE_KEY;
+    if (!rpcUrl || !privateKey) {
+      return res.status(500).json({
+        error: 'Missing environment variables',
+        message: 'SEPOLIA_RPC_URL and PRIVATE_KEY must be set to send on-chain transactions'
+      });
+    }
+
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    const wallet = new ethers.Wallet(privateKey, provider);
+
+    // Send ETH directly to merchant for testing
+    const valueWei = ethers.parseEther(String(amountEth));
+    const tx = await wallet.sendTransaction({ to: toAddress, value: valueWei });
+
+    // Wait for confirmation
+    const receipt = await tx.wait();
+
+    return res.status(201).json({
+      success: true,
+      message: 'On-chain payment sent on Sepolia',
+      network: 'sepolia',
+      toAddress,
+      amountEth: String(amountEth),
+      reference: reference || '',
+      transactionHash: receipt?.hash || tx.hash,
+      blockNumber: receipt?.blockNumber ?? null
+    });
+  } catch (error) {
+    console.error('On-chain payment error:', error);
+    return res.status(500).json({
+      error: 'On-chain payment failed',
+      message: error?.message || 'Unknown error'
+    });
+  }
+});
+
+/**
  * Get payment status
  */
 router.get('/:paymentID', async (req, res) => {

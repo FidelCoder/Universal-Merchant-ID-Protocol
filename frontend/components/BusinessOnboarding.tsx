@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useState, useEffect } from 'react'
 import { BusinessOnboarding } from '../lib/paymaster'
 import { getPaymasterConfig } from '../lib/chain-abstraction'
 import { CheckCircle, AlertCircle, Building, Zap, Wallet } from 'lucide-react'
 
 export function BusinessOnboardingComponent() {
-  const { address, chainId } = useAccount()
+  const [address, setAddress] = useState<string | null>(null)
+  const [chainId, setChainId] = useState<number>(1)
   const [businessData, setBusinessData] = useState({
     name: '',
     category: '',
@@ -17,6 +17,25 @@ export function BusinessOnboardingComponent() {
   const [success, setSuccess] = useState(false)
   const [merchantId, setMerchantId] = useState('')
   const [walletAddress, setWalletAddress] = useState('')
+
+  useEffect(() => {
+    // Check wallet connection
+    if (window.ethereum) {
+      window.ethereum.request({ method: 'eth_accounts' })
+        .then((accounts: string[]) => {
+          if (accounts.length > 0) {
+            setAddress(accounts[0])
+          }
+        })
+        .catch(console.error)
+
+      window.ethereum.request({ method: 'eth_chainId' })
+        .then((chainId: string) => {
+          setChainId(parseInt(chainId, 16))
+        })
+        .catch(console.error)
+    }
+  }, [])
 
   const handleRegister = async () => {
     if (!address || !chainId) {

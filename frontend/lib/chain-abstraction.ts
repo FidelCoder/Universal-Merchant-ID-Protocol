@@ -1,7 +1,6 @@
 import { createConfig, configureChains } from 'wagmi'
 import { mainnet, polygon, base, baseSepolia, sepolia, arbitrumSepolia } from 'wagmi/chains'
 import { publicProvider } from 'wagmi/providers/public'
-import { injected, metaMask, coinbaseWallet } from 'wagmi/connectors'
 
 // Configure chains with chain abstractions
 const { chains, publicClient } = configureChains(
@@ -9,12 +8,8 @@ const { chains, publicClient } = configureChains(
   [publicProvider()]
 )
 
-// Chain abstraction connectors - no WalletConnect
-const connectors = [
-  injected(),
-  metaMask(),
-  coinbaseWallet({ appName: 'UMID Protocol' })
-]
+// Chain abstraction connectors - simplified approach
+const connectors = []
 
 // Create wagmi config with chain abstractions
 export const config = createConfig({
